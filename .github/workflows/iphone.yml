@@ -10,9 +10,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: testflight sends it to your own testers, public also allows an App Store release
+        description: testflight sends it to your own testers, sign only checks signing, public also allows an App Store release
         type: choice
-        options: [testflight, test, public]
+        options: [testflight, test, sign, public]
 permissions:
   contents: read
 concurrency:
