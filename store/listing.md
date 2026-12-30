@@ -4,8 +4,10 @@ The **App Store page** workflow on GitHub reads this file and `app-store.json`, 
 
 - **Name (30 max):** Clawgic
 - **Subtitle (30 max):** Stack plushies, solve the rule
+- **Second category:** Entertainment
 - **Category:** Games, with Puzzle and Casual
 - **Keywords (100 bytes max):** logic,claw,plush,brain,stack,cats,rules,daily,offline,think,tickets,animals,match,cute,drop
+- **Promotional text (170 max):** Drop plushies with the claw, then clear every group that fits your ticket. Each ticket is a small logic puzzle, and one well-placed bear can clear half the machine.
 - **Price:** free, in every country except mainland China and Vietnam, which want a local licence for games
 - **Copyright:** the year and the owner's name, in `app-store.json`
 - **Links:** in `app-store.json`
