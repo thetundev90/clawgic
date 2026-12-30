@@ -1,6 +1,6 @@
 # Tests the game, then builds the iPhone app on GitHub's Macs and sends it to TestFlight.
 # Runs on each push to main. Until the Apple key is saved as a secret, it only checks that the app builds.
-# Secrets: ASC_KEY_P8 (text of the key file), ASC_KEY_ID, ASC_ISSUER_ID. Variable: APPLE_TEAM_ID.
+# Secrets: ASC_KEY_P8 (text of the key file), ASC_KEY_ID, ASC_ISSUER_ID. Variable: APPLE_TEAM_ID. All in the environment "prod".
 name: iPhone app
 on:
   push:
@@ -33,6 +33,7 @@ jobs:
     needs: test
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: macos-26   # its default Xcode is 26.x, which Apple requires
+    environment: prod   # holds the Apple secrets
     timeout-minutes: 40
     env:
       HAS_KEY: ${{ secrets.ASC_KEY_P8 != '' }}
