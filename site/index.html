@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Clawgic</title>
+<meta name="claude:search" content="Clawgic is a mobile falling-piece logic puzzle set in a pink arcade claw machine. The player steers a claw that drops plush cats, bears, bunnies and frogs, then plays rule tickets such as red or cats to clear every touching group that fits. It has an endless mode, 30 puzzles and a daily puzzle. Similar to a block puzzle or brain teaser game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@500;700;800&family=Chango&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app" data-view="home">
+  <header id="bar">
+    <button id="menu" class="round" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+    <div id="score"><b id="points">0</b><span id="sub"></span></div>
+    <button id="sound" class="round" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/><path class="on" d="M16 9c2 2 2 4 0 6"/><path class="off" d="M16 9l5 6m0-6l-5 6"/></svg></button>
+  </header>
+  <h1>Clawgic</h1>
+  <p id="tip" role="status"></p>
+  <div id="machine"><canvas id="glass" aria-label="Claw machine"></canvas><div id="shout" aria-hidden="true"></div></div>
+  <div id="hand"></div>
+  <div id="tools"><button id="undo">Undo</button><button id="hint">Hint</button><button id="again">Start over</button></div>
+  <nav id="home">
+    <button id="goPlay" class="big"></button>
+    <button id="goPuzzles"></button>
+    <button id="goDaily"></button>
+    <button id="goHow" class="quiet">How to play</button>
+  </nav>
+</main>
+<dialog id="sheet"></dialog>
+<script src="engine.js"></script>
+<script src="puzzles.js"></script>
+<script src="plush.js"></script>
+<script src="sound.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

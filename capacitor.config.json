@@ -1,0 +1,10 @@
+{
+  "appId": "com.samirovsky.clawgic",
+  "appName": "Clawgic",
+  "webDir": "www",
+  "backgroundColor": "#ff86ab",
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": false
+  }
+}

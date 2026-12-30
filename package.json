@@ -1,0 +1,21 @@
+{
+  "name": "clawgic",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "tools/test-all.sh",
+    "build": "node tools/build-app.js",
+    "sync": "node tools/build-app.js && cap sync ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "8.7.2",
+    "@capacitor/haptics": "8.0.3",
+    "@capacitor/ios": "8.7.2",
+    "@capacitor/preferences": "8.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.7.2",
+    "@fontsource/albert-sans": "6.0.0",
+    "@fontsource/chango": "6.0.0"
+  }
+}
