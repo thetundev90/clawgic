@@ -14,7 +14,7 @@ A falling-piece logic game for phones. Open `site/index.html` to play. There is 
 Each push to `main` runs `.github/workflows/iphone.yml`: it plays the game in a test browser, builds the app on a GitHub Mac, and sends it to TestFlight.
 
 To switch TestFlight on:
-1. Register the bundle id in `capacitor.config.json` in [Certificates, Identifiers & Profiles](https://developer.apple.com/account/resources/identifiers/list).
+1. Run the workflow once with the Apple key saved (step 3). It registers the bundle id in `capacitor.config.json` with Apple.
 2. Add a new iOS app with that bundle id in [App Store Connect](https://appstoreconnect.apple.com/apps).
 3. In this repository's Settings, Environments, `prod`, add `ASC_KEY_P8` (the full text of an Admin team key file), `ASC_KEY_ID` and `ASC_ISSUER_ID` as secrets, and `APPLE_TEAM_ID` as a variable.
 
