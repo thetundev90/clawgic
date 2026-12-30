@@ -29,6 +29,7 @@ test -d "$work/app.xcarchive/Products/Applications/App.app"
 echo "The app builds"
 if [ "$mode" = test ]; then exit 0; fi
 
+for n in APP_STORE_CONNECT_KEY_IDENTIFIER APP_STORE_CONNECT_ISSUER_ID; do export $n="$(printf %s "${!n}" | tr -d '[:space:]')"; done
 printf '%s\n' "$APP_STORE_CONNECT_PRIVATE_KEY" > "$work/key.p8"
 sed "s/TEAM_ID/$team/" ios/ExportOptions.plist > "$work/export.plist"
 if [ "$mode" = public ]; then /usr/libexec/PlistBuddy -c 'Delete :testFlightInternalTestingOnly' "$work/export.plist"; fi
