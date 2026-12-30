@@ -5,8 +5,10 @@ const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const pad = n => String(n).padStart(2, '0'), today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
 
 // ---- saved on this phone
-const save = Object.assign({ best: 0, solved: [], daily: '', sound: true, seen: {}, run: null }, (() => { try { return JSON.parse(localStorage.clawgic); } catch {} })());
-const store = () => { const s = JSON.stringify(save); try { localStorage.clawgic = s; } catch {} window.Phone?.save(s); }; // Phone: site/phone.js, in the app only
+const save = Object.assign({ best: 0, solved: [], daily: '', sound: true, seen: {}, run: null, shop: {} }, (() => { try { return JSON.parse(localStorage.clawgic); } catch {} })());
+const store = () => { const s = JSON.stringify(save); try { localStorage.clawgic = s; } catch {} return Promise.resolve(window.Phone?.save(s)); }; // Phone: site/phone.js, in the app only
+const ads = window.Ads, shop = window.Shop; // in the app only, see ads.js and shop.js
+const onward = f => ads && G?.phase === 'over' ? ads.next(f) : f(); // leaving a finished game
 const buzz = () => { if (window.Phone) Phone.buzz(); else try { navigator.vibrate?.(20); } catch {} };
 
 // ---- state
@@ -35,8 +37,8 @@ function startDrop(run) {
 }
 function pack() { // what a paused run needs; the random stream carries on from its state
   if (!G || G.mode !== 'drop' || G.phase === 'over') return null;
-  const { cols, hand, score, cleared, level, combo, id, drops, x, y, load } = G;
-  return { cols, hand, score, cleared, level, combo, id, drops, x, y, load, seed: G.rand.state() };
+  const { cols, hand, score, cleared, level, combo, id, drops, x, y, load, rescued } = G;
+  return { cols, hand, score, cleared, level, combo, id, drops, x, y, load, rescued, seed: G.rand.state() };
 }
 function nextLoad() {
   G.load = E.load(G.rand, G.id); G.id += 3; G.x = 2; G.vx = 2; G.y = E.ROWS + .15; G.phase = 'fall'; G.fast = false;
@@ -70,10 +72,15 @@ function settled() { // after a drop, or after a ticket played while too high
 }
 function gameOver() {
   G.phase = 'over'; save.run = null; const best = G.score > save.best; if (best) save.best = G.score; store();
-  Sound.lose(); coach();
-  after(.9, () => open(`<h2>${best ? 'New best score' : 'Machine full'}</h2><p>The pile went over the line and no ticket could clear it.</p>
+  Sound.lose(); coach(); ads?.roundOver(); const mine = G;
+  after(.9, () => { open(`<h2>${best ? 'New best score' : 'Machine full'}</h2><p>The pile went over the line and no ticket could clear it.</p>
     <p><b>${G.score.toLocaleString()} points</b><br>${G.cleared} plushies cleared, level ${G.level}${best ? '' : `<br>Best: ${save.best.toLocaleString()}`}</p>
-    <button class="big" data-do="new">Play again</button><button data-do="home">Home</button>`));
+    <div id="help"></div><button class="big" data-do="new">Play again</button><button data-do="home">Home</button>`);
+    if (shop && !mine.rescued) shop.offer($('help'), 'Clear the top and play on', rescue); });
+}
+
+function rescue() { // in the app: once per game, the top half of the pile goes and play continues
+  G.rescued = true; G.cols = G.cols.map(c => c.slice(0, E.ROWS / 2)); close(); G.phase = 'settle'; shout('Rescued!'); drawHand(); settled();
 }
 
 // ---- puzzles
@@ -99,7 +106,7 @@ function hint() {
 function solved() {
   G.phase = 'over'; Sound.win(); burst(3, 4, 60);
   if (G.n === 'daily') save.daily = today(); else if (!save.solved.includes(G.n)) save.solved.push(G.n);
-  store(); coach();
+  store(); coach(); ads?.roundOver();
   const next = G.n !== 'daily' && G.n + 1 < PUZZLES.length;
   after(.9, () => open(`<h2>Machine empty</h2><p>${G.n === 'daily' ? 'That’s today’s puzzle done. A new one arrives tomorrow.' : next ? `${save.solved.length} of ${PUZZLES.length} puzzles solved.` : 'That was the last puzzle.'}</p>
     ${next ? '<button class="big" data-do="nextPuzzle">Next puzzle</button>' : ''}<button data-do="home">Home</button>`));
@@ -186,7 +193,7 @@ function burst(c, r, n, colour) { if (calm) return; for (let i = 0; i < n; i++) 
 
 // ---- screens
 function view(v) {
-  app.dataset.view = v; $('menu').setAttribute('aria-label', v === 'puzzle' ? 'Menu' : 'Pause'); size();
+  app.dataset.view = v; ads?.home(v === 'home'); $('menu').setAttribute('aria-label', v === 'puzzle' ? 'Menu' : 'Pause'); size();
   if (v === 'home') {
     later.length = 0; bits = []; show = null; tipText = ''; G = null;
     $('goPlay').innerHTML = save.run ? `Continue<small>${save.run.score.toLocaleString()} points so far</small>` : `Play${save.best ? `<small>Best: ${save.best.toLocaleString()}</small>` : ''}`;
@@ -197,7 +204,7 @@ function view(v) {
 }
 let demoCols = empty();
 function demo() { const r = E.rng(77); let id = 1e6; demoCols = [3, 2, 4, 2, 3, 4].map(n => Array.from({ length: n }, () => ({ c: r.int(4), a: r.int(4), id: id++ }))); look.clear(); snap(); }
-function open(html) { show = null; sheet.innerHTML = html; if (!sheet.open) sheet.showModal(); }
+function open(html) { show = null; ads?.home(false); sheet.innerHTML = html; if (!sheet.open) sheet.showModal(); }
 const close = () => sheet.open && sheet.close();
 function pause() {
   if (!G || G.phase === 'over') return;
@@ -225,7 +232,8 @@ function how() {
   });
 }
 const DO = { close, how, picks, pause, new() { close(); save.run = null; startDrop(); }, home() { save.run = pack() ?? save.run; store(); close(); view('home'); }, nextPuzzle() { close(); startPuzzle(PUZZLES[G.n + 1], G.n + 1); } };
-sheet.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; Sound.wake(); if (b.dataset.n) { close(); startPuzzle(PUZZLES[b.dataset.n], +b.dataset.n); } else DO[b.dataset.do]?.(); });
+sheet.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; Sound.wake(); if (b.dataset.n) { close(); startPuzzle(PUZZLES[b.dataset.n], +b.dataset.n); } else if (DO[b.dataset.do]) onward(DO[b.dataset.do]); });
+sheet.addEventListener('close', () => ads?.home(app.dataset.view === 'home' && !sheet.open));
 
 // ---- drawing
 function size() {
@@ -358,6 +366,7 @@ const ro = new ResizeObserver(size); ro.observe($('machine'));
 document.fonts?.ready.then(() => G && drawHand());
 let last = 0;
 const frame = t => { const dt = Math.min(.05, (t - last) / 1000); last = t; step(dt); draw(); requestAnimationFrame(frame); };
+shop?.start({ state: save.shop, keep: store });
 mute(); view('home'); requestAnimationFrame(frame);
 
 // a new version of the page puts a running game back

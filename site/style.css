@@ -45,7 +45,8 @@ h1{font-size:clamp(46px,15.5vw,80px);text-align:center;color:var(--paper);text-s
 #tools{grid-template-columns:repeat(3,1fr);gap:8px}#tools button{min-height:44px;padding:6px;font-size:15px}
 [data-view=puzzle] #tools{display:grid}
 #home{grid-template-columns:1fr 1fr;gap:12px 10px}
-[data-view=home] #home{display:grid}.big,.quiet{grid-column:1/-1}
+[data-view=home] #home{display:grid;padding-bottom:var(--ad,0px)}.big,.quiet{grid-column:1/-1} /* --ad: room for the banner, set by ads.js */
+#shopBtn,#adInfo{grid-column:auto;font-size:16px;padding:4px}[hidden]{display:none!important}#help:empty{display:none}
 [data-view=home] :is(#hand,#tip,#score,#menu){display:none}
 [data-view=home] #bar{position:absolute;right:max(12px,calc(50vw - 248px))}
 :is([data-view=drop],[data-view=puzzle]) h1{display:none}
