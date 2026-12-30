@@ -32,7 +32,7 @@ jobs:
   iphone:
     needs: test
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    runs-on: macos-26   # its default Xcode is 26.x, which Apple requires
+    runs-on: macos-26-intel   # GitHub's Apple silicon Macs were often all busy. Same Xcode 26, which Apple requires
     environment: prod   # holds the Apple secrets
     timeout-minutes: 40
     env:
