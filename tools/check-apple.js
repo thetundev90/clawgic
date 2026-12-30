@@ -29,7 +29,7 @@ async function main() {
     id = (await ask('bundleIds', { data: { type: 'bundleIds', attributes: { identifier: appId, name: appName, platform: 'IOS' } } })).attributes;
     console.error('Registered the bundle id ' + appId);
   }
-  if (!(await get('apps?limit=200&filter[bundleId]=' + appId)).some(a => a.bundleId === appId)) throw new Error(`Add an app with bundle id ${appId} in App Store Connect first.`);
+  if (process.argv[2] !== 'sign' && !(await get('apps?limit=200&filter[bundleId]=' + appId)).some(a => a.bundleId === appId)) throw new Error(`Add an app with bundle id ${appId} in App Store Connect first.`);
   console.log(process.env.APPLE_TEAM_ID || id.seedId);
 }
 if (require.main === module) main().catch(e => { console.error('ERROR: ' + e.message); process.exit(1); });
