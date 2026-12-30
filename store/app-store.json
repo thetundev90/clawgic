@@ -35,7 +35,32 @@
     "alcoholTobaccoOrDrugUseOrReferences": "NONE",
     "medicalOrTreatmentInformation": "NONE",
     "gamblingSimulated": "NONE",
-    "contests": "NONE"
+    "contests": "NONE",
+    "datingAndRelationships": false,
+    "sharedLocation": false
   },
-  "purchases": []
+  "purchases": [
+    {
+      "id": "plus",
+      "type": "NON_CONSUMABLE",
+      "price": "3.99",
+      "name": "Clawgic Plus",
+      "text": "No ads between games, a free rescue each game"
+    },
+    {
+      "id": "five",
+      "type": "CONSUMABLE",
+      "price": "0.99",
+      "name": "5 rescues",
+      "text": "Clear the top of a full machine"
+    },
+    {
+      "id": "twenty",
+      "type": "CONSUMABLE",
+      "price": "2.99",
+      "name": "20 rescues",
+      "text": "Clear the top of a full machine"
+    }
+  ],
+  "purchaseNote": "Press Shop on the start screen. \"Restore purchases\" is at the bottom of the shop."
 }
