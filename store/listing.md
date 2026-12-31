@@ -24,7 +24,7 @@ Each ticket is a small piece of logic. The same pile can be a mess for one ticke
 - Hold a ticket to see what it would clear
 - Hints and undo in every puzzle
 
-Free to play, with ads and optional purchases. Your progress stays on your iPhone.
+Free to play, with ads. Optional purchases: Clawgic Plus removes the banner and full-screen ads and gives a free rescue every game. You can also buy rescues, which clear the top half of a full machine. Your progress stays on your iPhone.
 
 ## Notes for App Review
 No account is needed. Progress is stored on the device.
@@ -33,14 +33,12 @@ How to see the main idea: press Play. Drag to steer the claw, tap to turn the pl
 
 The claw machine is only the setting. There is no betting, and there are no prizes to win.
 
-Ads: a banner on the start screen only, and a full-screen ad between rounds, never during play. An optional video clears the top of a full machine, once per game. "Privacy and ads" in the game has the privacy policy, the ad choices and a way to report an ad.
+Ads: a banner on the start screen only, and a full-screen ad between rounds, never during play. An optional video gives one rescue, which clears the top half of a full machine. "Privacy and ads" in the game has the privacy policy, the ad choices and a way to report an ad.
 
-Purchases: TO FILL IN
+Purchases: press Shop on the start screen. Clawgic Plus is a one-time purchase: no banner or full-screen ads and a free rescue every game. Packs of 5 or 20 rescues clear the top half of a full machine, once per game. Tries at the claw are never sold. Nothing bought is random. New players start with 3 rescues. "Restore purchases" is at the bottom of the shop.
 
 ## Before this is sent
-- Replace "TO FILL IN" above with what the purchases are and where to find them. Until then the workflow leaves the review notes out.
-- List the purchases in `app-store.json`, with a picture of the shop in `store/shop.png`. Pulse Chain's file shows how.
-- Check that the ads and purchases above match the finished build, and say in the description what has to be paid for (rule 2.3.2).
+- Check that the ads and purchases above match the finished build.
 - If anything bought has a random result, change `lootBox` in the age rating to true.
 
 ## Age rating
