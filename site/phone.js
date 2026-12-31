@@ -4,7 +4,7 @@ window.Phone = (() => {
   return {
     async start() { // put saved progress back, then run the game
       try { const { value } = await Prefs.get({ key: 'clawgic' }); if (value) localStorage.clawgic = value; } catch {}
-      const s = document.createElement('script'); s.src = 'game.js'; document.body.append(s);
+      const s = document.createElement('script'); s.src = 'game.js'; s.onload = () => Ads.start(); document.body.append(s);
     },
     save: value => Prefs.set({ key: 'clawgic', value }).catch(() => {}),
     buzz: () => Haptics.impact({ style: 'LIGHT' }).catch(() => {}),

@@ -11,6 +11,8 @@ mode=${1:?test, sign, testflight or public}
 case $mode in test|sign|testflight|public) ;; *) echo "Unknown: $mode"; exit 1 ;; esac
 work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
 team=
+# Real ads only in builds for the App Store. Everything else shows Google's test ads, so testers can't harm the AdMob account.
+if [ "$mode" = public ]; then node tools/use-ads.js; export ADS=real; fi
 if [ "$mode" != test ]; then team=$(node tools/check-apple.js "$mode"); fi
 
 npm ci --ignore-scripts
