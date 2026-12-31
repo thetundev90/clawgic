@@ -9,7 +9,7 @@ A falling-piece logic game for phones. Open `site/index.html` to play. There is 
 - `npm test`: plays it in phone-sized browsers (needs Playwright); `tools/sim.js` checks difficulty
 
 ## iPhone app
-`npm run sync` copies the game into `ios/` with its fonts, so it works offline. `site/phone.js` saves progress on the phone and adds vibration. `node tools/set-app.js "New Name"` renames the app everywhere, and `node tools/make-icon.js` redraws the icon.
+`npm run sync` copies the game into `ios/` with its fonts, so it works offline. `site/phone.js` saves progress on the phone and adds vibration. `node tools/set-app.js "New Name"` renames the app everywhere, and `node tools/make-icon.js` redraws the launch screen.
 
 Each push to `main` runs `.github/workflows/iphone.yml`: it plays the game in a test browser, builds the app on a GitHub Mac, and sends it to TestFlight.
 
