@@ -7,6 +7,6 @@ if (!name || /[<>&"\\$]/.test(name) || id && !/^[a-zA-Z0-9.-]+$/.test(id)) throw
 config.appName = name; if (id) config.appId = id;
 fs.writeFileSync(at('capacitor.config.json'), JSON.stringify(config, null, 2) + '\n');
 edit('ios/App/App/Info.plist', [[/(CFBundleDisplayName<\/key>\s*<string>)[^<]*/, '$1' + name]]);
-if (id) edit('ios/App/App.xcodeproj/project.pbxproj', [[/PRODUCT_BUNDLE_IDENTIFIER = [^;]+/g, 'PRODUCT_BUNDLE_IDENTIFIER = ' + id]]);
+if (id) edit('ios/App/App.xcodeproj/project.pbxproj', [[/PRODUCT_BUNDLE_IDENTIFIER = [^;]+?(?=(\.Clip(UITests)?)?;)/g, 'PRODUCT_BUNDLE_IDENTIFIER = ' + id]]);
 edit('site/index.html', [[/<title>[^<]*/, '<title>' + name], [/<h1>[^<]*/, '<h1>' + name], [/(claude:search" content=")\S+(?= is )/, '$1' + name]]);
 console.log(name, config.appId);
