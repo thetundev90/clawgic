@@ -121,6 +121,7 @@ async function fill() {
   if (!v) v = (await api('POST', '/v1/appStoreVersions', { data: { type: 'appStoreVersions', attributes: { platform: 'IOS', versionString: '1.0' }, relationships: rel } })).data;
   // MANUAL: once Apple approves the app, it waits until you press Release.
   await step('version', () => patch('appStoreVersions', v.id, { releaseType: 'MANUAL', ...(c.copyright && { copyright: c.copyright }) }).then(() => ''));
+  await step('review contact', () => copyContact(app, v)); // Apple takes the notes only once the contact is there
   if (part('Notes for App Review').includes('TO FILL IN')) console.log('SKIP  review notes: store/listing.md still says TO FILL IN');
   else await step('review notes', async () => {
     const attributes = { demoAccountRequired: false, notes: part('Notes for App Review') }, d = await orNull(`/v1/appStoreVersions/${v.id}/appStoreReviewDetail`);
@@ -129,7 +130,6 @@ async function fill() {
   });
   const text = (await get(`/v1/appStoreVersions/${v.id}/appStoreVersionLocalizations`)).data[0];
   await step('description and keywords', () => patch('appStoreVersionLocalizations', text.id, { description: part('Description'), keywords: line('Keywords'), promotionalText: line('Promotional text'), supportUrl: c.supportUrl, marketingUrl: c.marketingUrl }).then(() => ''));
-  await step('review contact', () => copyContact(app, v));
   await media(app, text, step);
 
   const all = (await get('/v1/territories?limit=200')).data.map(t => t.id), lands = all.filter(t => !c.skipCountries.includes(t));
@@ -216,7 +216,7 @@ async function copyContact(app, v) {
   for (const a of (await get('/v1/apps?limit=200')).data) for (const o of a.id === app.id ? [] : (await get(`/v1/apps/${a.id}/appStoreVersions?limit=5`)).data) {
     const d = await contactOf(o.id); if (!hasContact(d)) continue;
     const { contactFirstName, contactLastName, contactPhone, contactEmail } = d.attributes;
-    await api('PATCH', '/v1/appStoreReviewDetails/' + mine.id, { data: { type: 'appStoreReviewDetails', id: mine.id, attributes: { contactFirstName, contactLastName, contactPhone, contactEmail } } })
+    await api(mine ? 'PATCH' : 'POST', '/v1/appStoreReviewDetails' + (mine ? '/' + mine.id : ''), { data: { type: 'appStoreReviewDetails', ...(mine ? { id: mine.id } : { relationships: { appStoreVersion: ref('appStoreVersions', v.id) } }), attributes: { contactFirstName, contactLastName, contactPhone, contactEmail } } })
       .catch(() => { throw new Error('Apple refused the copied contact'); });
     return ' (copied from another game of this account)';
   }
@@ -237,6 +237,12 @@ async function submit() {
   const done = await api('PATCH', '/v1/reviewSubmissions/' + s.id, { data: { type: 'reviewSubmissions', id: s.id, attributes: { submitted: true } } });
   console.log(`Sent to Apple: the version and ${bought.length} purchases. State: ${done.data.attributes.state}`);
 }
-const jobs = { inspect, register, fill, testers, check, submit };
+async function register2() { const a = (await get('/v1/appAssetLibraryRefData')).data[0].attributes;
+  console.log('PLATFORMS', JSON.stringify([...new Set(a.placementProfileGroups.map(g => g.platform))]));
+  for (const f of a.features) console.log('FEATURE', f.featureId, JSON.stringify(f.placementPolicies.filter(p => !/SCREENSHOT|PREVIEW/.test(p.placementType))));
+  for (const t of a.placementTypes.filter(t => !/SCREENSHOT|PREVIEW/.test(t.placementTypeId))) console.log('TYPE', JSON.stringify(t));
+  for (const i of a.imageSpecs.filter(i => i.universalAsset || i.compatiblePlacementTypes.some(t => !/SCREENSHOT/.test(t)))) console.log('SPEC', JSON.stringify(i));
+  for (const g of a.placementProfileGroups.filter(g => !/IMESSAGE/.test(g.placementProfileGroupId))) console.log('GROUP', JSON.stringify(g)); }
+const jobs = { inspect: register2, register, fill, testers, check, submit };
 if (!Object.hasOwn(jobs, process.argv[2])) { console.error('Use one of: ' + Object.keys(jobs).join(', ')); process.exit(1); }
 jobs[process.argv[2]]().catch(e => { console.log('::error::' + e.message); process.exit(1); });
